@@ -1,0 +1,19 @@
+{
+  "name": "mariobench-dev",
+  "version": "1.0.0",
+  "description": "Benchmark implementation of Super Mario Bros",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guscost/mariobench-dev.git"
+  },
+  "author": "",
+  "main": "index.ts",
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "esbuild": "^0.28.1",
+    "tsx": "^4.22.4"
+  },
+  "scripts": {
+    "build": "tsc 2>&1 && esbuild src/index.ts --bundle --outfile=www/index.js 2>&1"
+  }
+}

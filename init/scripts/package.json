@@ -1,0 +1,10 @@
+{
+  "name": "mariobench-dev-scripts",
+  "version": "1.0.0",
+  "description": "Scripts to assist with implementation of Super Mario Bros",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/node": "^25.9.3",
+    "tsx": "^4.22.4"
+  }
+}

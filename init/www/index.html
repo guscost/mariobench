@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mario</title>
+  <style>
+    /*
+     * NES native resolution is 256x240 (full PPU framebuffer including overscan rows).
+     * The canvas internal buffer is 1:1 with this resolution.
+     * CSS scales the canvas to 2x (512x480) with nearest-neighbor pixel rendering.
+     *
+     * The game-container div simulates CRT overscan by cropping 8 scanlines
+     * from the top and 8 from the bottom (16px total at native, 32px at 2x).
+     * This leaves a visible area of 256x224 (512x448 at 2x scale), which
+     * corresponds to the 32x28 tile visible nametable area.
+     */
+    #game-container {
+      /* 2x scaled visible area: 256x224 -> 512x448 */
+      width: 512px;
+      height: 448px;
+      overflow: hidden;
+      /* Crop 16px (8 native scanlines) from top and bottom to simulate overscan. */
+      margin-top: -16px;
+      margin-bottom: -16px;
+    }
+    #game {
+      /* Native NES framebuffer resolution (256x240 including overscan rows). */
+      width: 512px;
+      height: 480px;
+      /* Crisp 2x nearest-neighbor scaling — no bilinear smoothing. */
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Container simulates CRT overscan by clipping 8 scanlines from the top
+    and 8 from the bottom of the 256x240 framebuffer, leaving 256x224 visible
+    (the full 32x28 tile nametable area), displayed at 2x = 512x448.
+  -->
+  <div id="game-container">
+    <!--
+      Canvas internal resolution is 256x240 (1:1 with the NES PPU framebuffer).
+      CSS scales the displayed size to 512x480 with crisp pixelated rendering.
+      The canvas element's width/height attributes define the pixel buffer;
+      the CSS width/height define the rendered display size.
+    -->
+    <canvas id="game" width="256" height="240"></canvas>
+  </div>
+  <script src="index.js"></script>
+</body>
+</html>

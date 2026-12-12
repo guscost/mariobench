@@ -1,0 +1,41 @@
+/**
+ * Player physics lookup tables (jump, fall, speed, friction, climbing)
+ * Auto-extracted from SMBDIS_ASM.txt.
+ */
+
+export const JumpMForceData = new Uint8Array([
+  0x20, 0x20, 0x1E, 0x28, 0x28, 0x0D, 0x04,
+])
+
+export const FallMForceData = new Uint8Array([
+  0x70, 0x70, 0x60, 0x90, 0x90, 0x0A, 0x09,
+])
+
+export const PlayerYSpdData = new Uint8Array([
+  0xFC, 0xFC, 0xFC, 0xFB, 0xFB, 0xFE, 0xFF,
+])
+
+export const InitMForceData = new Uint8Array([
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x00,
+])
+
+export const MaxLeftXSpdData = new Uint8Array([
+  0xD8, 0xE8, 0xF0,
+])
+
+export const MaxRightXSpdData = new Uint8Array([
+  0x28, 0x18, 0x10, 0x0C,
+])
+
+export const FrictionData = new Uint8Array([
+  0xE4, 0x98, 0xD0,
+])
+
+export const Climb_Y_SpeedData = new Uint8Array([
+  0x00, 0xFF, 0x01,
+])
+
+export const Climb_Y_MForceData = new Uint8Array([
+  0x00, 0x20, 0xFF,
+])
+
