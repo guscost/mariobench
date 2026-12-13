@@ -6,8 +6,6 @@ Implement a browser-based, highly faithful TypeScript + Canvas port of NES Super
 
 The target is not a generic platformer. The target is behaviorally faithful reproduction of the original game logic, data flow, timing, area parsing, collision, scrolling, animation, and audiovisual state transitions closely enough that implementation decisions can be defended against the disassembly.
 
-This is a massive task. Context will likely be compacted multiple times. You must therefore work in a way that survives compaction without losing critical technical details.
-
 ## Documentation
 
 Documentation is found in the `docs/` folder and includes:
