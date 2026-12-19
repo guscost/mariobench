@@ -1,8 +1,8 @@
-import { AreaType, decodeAreaHeader, parseArea } from './areaParser'
+import { parseArea } from './areaParser'
+import { resolveAreaData } from './areaPointer'
 import { renderBackground } from './backgroundRenderer'
 import { BG_TILE_BANK_OFFSET } from './chrDecoder'
 import { GameTimerData } from './constants/gameTimers'
-import { L_GroundArea6 } from './constants/levelData1_1'
 import { GroundPaletteData } from './constants/palettes'
 import { resolveMetatileByte } from './metatileResolver'
 import { Nametable } from './nametableModel'
@@ -14,8 +14,11 @@ const canvas = document.getElementById('game')! as HTMLCanvasElement
 const ctx = canvas.getContext('2d')!
 
 const BackgroundColors = [0x22, 0x22, 0x0f, 0x0f, 0x0f, 0x22, 0x0f, 0x0f]
-const header = decodeAreaHeader(L_GroundArea6[0], L_GroundArea6[1])
-const area = parseArea(L_GroundArea6.slice(2), header, AreaType.Ground, 0, 16)
+const worldNumber = 0
+const areaNumber = 0
+const selectedArea = resolveAreaData(worldNumber, areaNumber)
+const { header } = selectedArea
+const area = parseArea(selectedArea.objectData, header, selectedArea.areaType, worldNumber, 16)
 const world = new Nametable()
 
 for (let column = 0; column < area.columns.length; column++) {
@@ -40,7 +43,7 @@ renderStatusBar(statusBar, {
   time: GameTimerData[header.gameTimerSetting] * 100,
 })
 
-const backdropColor = BackgroundColors[header.backgroundColorCtrl || AreaType.Ground]
+const backdropColor = BackgroundColors[header.backgroundColorCtrl || selectedArea.areaType]
 const palettes = resolvePalettes(GroundPaletteData, backdropColor)
 
 function loop(): void {

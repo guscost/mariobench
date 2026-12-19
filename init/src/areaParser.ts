@@ -4,9 +4,8 @@
  * docs/SMBDIS_ASM.txt around AreaParserCore/ProcessAreaData/DecodeAreaData).
  *
  * Scope/simplifications for this slice (see memory/IMPLEMENT.md Risks):
- * - Operates directly on a raw level-object byte stream (e.g. L_GroundArea6),
- *   bypassing the full FindAreaPointer/GetAreaDataAddrs pointer-chain resolution
- *   (not needed since we already know which table to use for World 1-1).
+ * - Operates on the object stream returned by areaPointer.ts, which ports
+ *   FindAreaPointer/GetAreaDataAddrs and advances past the two-byte header.
  * - Renders one metatile column at a time into a 13-byte MetatileBuffer, exactly
  *   like the original, but does not split rendering into left/right tile-pair
  *   VRAM-buffer passes (AreaParserTaskHandler's 8-step cycle) since our Nametable
