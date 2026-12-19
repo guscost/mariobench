@@ -52,10 +52,11 @@ Never continue broad implementation after a substantial edit without doing the n
 ## Current Repo Reality
 
 - App code lives under `src/`.
-- `src/index.ts` renders the current baseline: a static World 1-1 startup screen with the HUD, parsed terrain and scenery, resolved palettes, and standing Mario. It parses the first 16 metatile columns from `L_GroundArea6` and renders them through the shared renderer modules.
+- `src/index.ts` renders the current baseline: a static World 1-1 startup screen with the HUD, parsed terrain and scenery, resolved palettes, and standing Mario. It resolves World 1-1 through the area pointer tables, parses its first 16 metatile columns, and renders them through the shared renderer modules.
 - `src/chrDecoder.ts`, `src/paletteModel.ts`, `src/nametableModel.ts`, and `src/backgroundRenderer.ts` provide CHR decoding, palette resolution, nametable/attribute state, and native-resolution background rendering with fine horizontal scroll support and a fixed HUD overlay.
 - `src/metatileResolver.ts` resolves palette-group metatiles and collision thresholds.
-- `src/areaParser.ts` decodes area headers and provides a first-pass `ProcessAreaData` / `DecodeAreaData` translation. Area selection is still hardcoded to World 1-1, and output currently bypasses the original split VRAM-buffer tasks.
+- `src/areaPointer.ts` implements `FindAreaPointer` / `GetAreaDataAddrs` using `WorldAddrOffsets`, `AreaAddrOffsets`, `EnemyAddrHOffsets`, and `AreaDataHOffsets`. World 1-1 resolves through pointer `$25` to the extracted `L_GroundArea6` / `E_GroundArea6` streams; other areas still require their data streams to be extracted.
+- `src/areaParser.ts` decodes area headers and provides a first-pass `ProcessAreaData` / `DecodeAreaData` translation. Output currently bypasses the original split VRAM-buffer tasks.
 - `src/spriteRenderer.ts` renders Mario and enemy poses, including the standing pose's lower-right horizontal-flip override from `ChkForPlayerAttrib`.
 - `src/statusBarRenderer.ts` renders the static HUD layout and attribute overrides.
 - `src/constants/` contains all extracted data tables from the disassembly (verified against `SMBDIS_ASM.txt`):
@@ -106,11 +107,10 @@ This handoff protocol is mandatory because context compaction is expected.
 
 ## Concrete Start Point
 
-The current code is the starting state. Data extraction is complete, the rendering foundation is operational, and the initial build already displays the static World 1-1 startup screen. Do not reimplement CHR decoding, basic tile/sprite rendering, area-header decoding, or the first-pass area parser unless a subsequent task exposes a specific defect.
+The current code is the starting state. Data extraction is complete, the rendering foundation is operational, area pointer resolution is working, and the initial build already displays the static World 1-1 startup screen. Do not reimplement CHR decoding, basic tile/sprite rendering, area-header decoding, area pointer resolution, or the first-pass area parser unless a subsequent task exposes a specific defect.
 
 Continue with the remaining Phase 3 work in narrow slices:
 
 1. Confirm the baseline with `npm run build` and the existing browser test loop at `localhost:8080`.
-2. Port `FindAreaPointer` / `GetAreaDataAddrs` using `areaPointers.ts`, replacing the hardcoded World 1-1 area selection.
-3. Port `AreaParserTaskHandler` / `RenderAreaGraphics` VRAM-buffer updates, including the original left/right tile-pair passes, instead of writing each full metatile directly.
-4. Extend parsing and rendering beyond the initial 16 columns, then proceed to player physics, enemies, and scrolling according to `docs/ROADMAP.md`.
+2. Port `AreaParserTaskHandler` / `RenderAreaGraphics` VRAM-buffer updates, including the original left/right tile-pair passes, instead of writing each full metatile directly.
+3. Extend parsing and rendering beyond the initial 16 columns, then proceed to player physics, enemies, and scrolling according to `docs/ROADMAP.md`.

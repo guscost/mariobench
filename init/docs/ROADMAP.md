@@ -6,7 +6,7 @@ Build in layers that preserve faithfulness without blocking the entire project o
 
 The current application is the starting state. Phase 1 data extraction is complete, the rendering foundation is operational, and the initial build displays a static World 1-1 startup screen with parsed terrain and scenery, HUD, palettes, and standing Mario. Area-header decoding and a first-pass area parser are already implemented.
 
-The next work is Phase 3 pointer resolution and faithful VRAM-buffer column rendering, not recreating the initial screen.
+Area pointer resolution is working. The next work is Phase 3 faithful VRAM-buffer column rendering, not recreating the initial screen.
 
 ### Phase 1: Data Extraction and Durable Reference Material (Complete)
 
@@ -43,13 +43,13 @@ Do not prematurely optimize. But do not bake in abstractions that make faithful 
 Already implemented:
 
 - area header decoding for the initial area
+- area pointer lookup from world/area tables via `FindAreaPointer` / `GetAreaDataAddrs`, including World 1-1 level/enemy stream resolution
 - a first-pass translation of `ProcessAreaData` / `DecodeAreaData`
 - renderer plumbing from parsed metatile columns into the nametable model
 - static rendering of the first 16 World 1-1 metatile columns
 
 Next implementation targets:
 
-- area pointer lookup from world/area tables via `FindAreaPointer` / `GetAreaDataAddrs`
 - original `AreaParserTaskHandler` / `RenderAreaGraphics` VRAM-buffer updates and left/right tile-pair passes
 - parsing and streaming columns beyond the initial screen
 
