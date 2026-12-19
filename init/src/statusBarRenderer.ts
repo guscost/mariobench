@@ -13,8 +13,8 @@
  *   one-tile override for the coin icon's quadrant) are approximated by simply
  *   forcing palette 2 across nametable tile rows 0-3 for all columns, rather
  *   than replaying the exact VRAM-buffer attribute byte writes (see
- *   memory/IMPLEMENT.md Risks). The coin icon's single-quadrant palette 3
- *   override is not reproduced.
+ *   memory/IMPLEMENT.md Risks). The coin icon's palette 3 quadrant is then
+ *   restored with the equivalent attribute-quadrant write.
  * - `colOffset` repositions the whole HUD by that many tile columns. This is how
  *   the status bar stays screen-fixed while the world nametable scrolls
  *   underneath it (see index.ts): the caller passes the current camera's
@@ -28,8 +28,8 @@ import { BG_TILE_BANK_OFFSET } from './chrDecoder'
 
 const SPACE_TILE = 0x24
 const DASH_TILE = 0x28
-const COIN_X_TILE = 0x2e
-const COIN_ICON_TILE = 0x29
+const COIN_ICON_TILE = 0x2e
+const COIN_X_TILE = 0x29
 const STATUS_BAR_PALETTE = 2
 
 function charTile(ch: string): number {
@@ -90,17 +90,16 @@ export function renderStatusBar(nametable: Nametable, values: StatusBarValues, c
   // producing 7 visible digits instead of the real game's 6 (see
   // docs/World_1-1_Start.png). Fixed by removing that extra write.
   writeDigits(nametable, 0x62, values.score, 6, colOffset)
-  writeTile(nametable, 0x6b, COIN_X_TILE, colOffset)
-  writeTile(nametable, 0x6c, COIN_ICON_TILE, colOffset)
+  writeTile(nametable, 0x6b, COIN_ICON_TILE, colOffset)
+  writeTile(nametable, 0x6c, COIN_X_TILE, colOffset)
   writeDigits(nametable, 0x6d, values.coins, 2, colOffset)
 
-  // The coin icon's own attribute quadrant differs from the surrounding white
-  // text (the "$23c2,01,$ea" attribute record in TopStatusBarLine); palette 0
-  // (which contains a gold color, GroundPaletteData color 1 = $29) gives the
-  // coin icon its gold color instead of plain white/black.
+  // TopStatusBarLine's $23c2=$ea record selects palette 3 only for the
+  // bottom-right quadrant (tile columns 10-11, rows 2-3). That colors the coin
+  // icon at $206b gold while the following cross and digits remain white.
   {
-    const { tileX, tileY } = offsetToTileXY(0x6c, colOffset)
-    nametable.setPalette(tileX, tileY, 0)
+    const { tileX, tileY } = offsetToTileXY(0x6b, colOffset)
+    nametable.setPalette(tileX, tileY, 3)
   }
 
   writeDigits(nametable, 0x73, values.worldNumber + 1, 1, colOffset)
