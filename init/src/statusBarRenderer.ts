@@ -85,10 +85,7 @@ export function renderStatusBar(nametable: Nametable, values: StatusBarValues, c
   // StatusBarData ($62, len 6): the score field is 6 real digits total, not 5
   // + a hardcoded trailing zero -- the displayed ones digit is always "0"
   // simply because every real scoring event awards a multiple of 10, not
-  // because the HUD hardcodes an extra tile. A prior version of this code
-  // wrote an extra fixed "0" tile at 0x68 (just past the 6-digit field),
-  // producing 7 visible digits instead of the real game's 6 (see
-  // docs/World_1-1_Start.png). Fixed by removing that extra write.
+  // because the HUD hardcodes an extra tile.
   writeDigits(nametable, 0x62, values.score, 6, colOffset)
   writeTile(nametable, 0x6b, COIN_ICON_TILE, colOffset)
   writeTile(nametable, 0x6c, COIN_X_TILE, colOffset)
