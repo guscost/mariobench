@@ -30,12 +30,11 @@ Documentation is found in the `docs/` folder and includes:
    - `memory/TEST.md`: verification steps, observed behavior, regressions, browser test notes
 8. If context gets tight, compress progress into those files before proceeding.
 9. Prefer helper scripts for extraction, data conversion, and inspection when that is cheaper than manually porting large data blobs in-context. Note that `$` prefixes are not valid TypeScript. Scripts should always convert these to `0x`. Note also that commas must be inserted after each line.
-10. When analyzing a screenshot to test the World 1-1 start screen rendering, ALWAYS compare that screenshot to the original game screenshot: `docs/World_1-1_Start.png`.
-11. Terrain metatiles are NOT normal metatiles, they have special handling.
-12. Screen coordinates are vertically inverted. Higher Y-values go down, NOT up.
-13. Do NOT confuse metatile indices with tile indices.
-14. See `src/constants` for already-extracted data and NES palette.
-15. Do NOT enumerate long data tables or sections of assembly from memory, read the file again!
+10. Terrain metatiles are NOT normal metatiles, they have special handling.
+11. Screen coordinates are vertically inverted. Higher Y-values go down, NOT up.
+12. Do NOT confuse metatile indices with tile indices.
+13. See `src/constants` for already-extracted data and NES palette.
+14. Do NOT enumerate long data tables or sections of assembly from memory, read the file again!
 
 ## Non-Negotiable Workflow
 
@@ -53,7 +52,12 @@ Never continue broad implementation after a substantial edit without doing the n
 ## Current Repo Reality
 
 - App code lives under `src/`.
-- `src/index.ts` has a minimal render loop (`requestAnimationFrame` with `clearRect`).
+- `src/index.ts` renders the current baseline: a static World 1-1 startup screen with the HUD, parsed terrain and scenery, resolved palettes, and standing Mario. It parses the first 16 metatile columns from `L_GroundArea6` and renders them through the shared renderer modules.
+- `src/chrDecoder.ts`, `src/paletteModel.ts`, `src/nametableModel.ts`, and `src/backgroundRenderer.ts` provide CHR decoding, palette resolution, nametable/attribute state, and native-resolution background rendering with fine horizontal scroll support and a fixed HUD overlay.
+- `src/metatileResolver.ts` resolves palette-group metatiles and collision thresholds.
+- `src/areaParser.ts` decodes area headers and provides a first-pass `ProcessAreaData` / `DecodeAreaData` translation. Area selection is still hardcoded to World 1-1, and output currently bypasses the original split VRAM-buffer tasks.
+- `src/spriteRenderer.ts` renders Mario and enemy poses, including the standing pose's lower-right horizontal-flip override from `ChkForPlayerAttrib`.
+- `src/statusBarRenderer.ts` renders the static HUD layout and attribute overrides.
 - `src/constants/` contains all extracted data tables from the disassembly (verified against `SMBDIS_ASM.txt`):
   - `nesPalette.ts`: NES hardware palette (64 colors, 4x4 grid per intensity).
   - `bitmasks.ts`: Sound effect flags, music system flags, all three channel groups.
@@ -73,7 +77,6 @@ Never continue broad implementation after a substantial edit without doing the n
 - The webpage container is `www/index.html`.
 - There is a local server running at `localhost:8080`. If other test setup is needed, record modifications in `memory/TEST.md`.
 - The canvas internal buffer is 256x240 (1:1 with the NES PPU framebuffer). CSS scales the canvas to a display size of 512x480 with `image-rendering: pixelated` for crisp 2x nearest-neighbor rendering. A container div simulates CRT overscan by cropping 8 scanlines (16px at 2x scale) from the top and bottom, leaving a visible area of 512x448 (256x224 at native resolution — the full 32x28 tile nametable area).
-- There is a screenshot of the initial visible area of World 1-1 at `docs/World_1-1_Start.png`, and a detailed breakdown of how it is rendered in `docs/World_1-1_Start_Analysis.md`.
 
 ## Required Compaction-Safe Handoff Format
 
@@ -103,12 +106,11 @@ This handoff protocol is mandatory because context compaction is expected.
 
 ## Concrete Start Point
 
-All data extraction (Phase 1 of the roadmap) is complete. Every constant, table, and address from the disassembly has been extracted into `src/constants/` and verified. Next work should begin with Phase 2 (Rendering Foundation):
+The current code is the starting state. Data extraction is complete, the rendering foundation is operational, and the initial build already displays the static World 1-1 startup screen. Do not reimplement CHR decoding, basic tile/sprite rendering, area-header decoding, or the first-pass area parser unless a subsequent task exposes a specific defect.
 
-1. Build the current project with `npm run build`.
-2. Establish the minimal browser test loop at `localhost:8080`.
-3. Implement CHR decoding from `chrBytes.ts` into tile bitplanes, using `nesPalette` from `palette.ts` for color mapping.
-4. Build background tile rendering at native 256x240, scaled to 512x480 CSS display size.
-5. Create an internal nametable state model and VRAM-buffer-driven update system.
-6. Implement sprite rendering from OAM-style data using `Sprite_Data` layout from `ramAddresses.ts`.
-7. Once rendering is verified (Milestone A), proceed to Phase 3: area header decoding, pointer resolution, and column rendering using the tables in `areaPointers.ts`, `metatileGraphics.ts`, and `levelData1_1.ts`.
+Continue with the remaining Phase 3 work in narrow slices:
+
+1. Confirm the baseline with `npm run build` and the existing browser test loop at `localhost:8080`.
+2. Port `FindAreaPointer` / `GetAreaDataAddrs` using `areaPointers.ts`, replacing the hardcoded World 1-1 area selection.
+3. Port `AreaParserTaskHandler` / `RenderAreaGraphics` VRAM-buffer updates, including the original left/right tile-pair passes, instead of writing each full metatile directly.
+4. Extend parsing and rendering beyond the initial 16 columns, then proceed to player physics, enemies, and scrolling according to `docs/ROADMAP.md`.

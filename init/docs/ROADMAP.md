@@ -2,7 +2,13 @@
 
 Build in layers that preserve faithfulness without blocking the entire project on full completeness.
 
-### Phase 1: Data Extraction and Durable Reference Material
+## Current Baseline
+
+The current application is the starting state. Phase 1 data extraction is complete, the rendering foundation is operational, and the initial build displays a static World 1-1 startup screen with parsed terrain and scenery, HUD, palettes, and standing Mario. Area-header decoding and a first-pass area parser are already implemented.
+
+The next work is Phase 3 pointer resolution and faithful VRAM-buffer column rendering, not recreating the initial screen.
+
+### Phase 1: Data Extraction and Durable Reference Material (Complete)
 
 Before broad implementation, extract and document:
 
@@ -15,28 +21,37 @@ Before broad implementation, extract and document:
 
 Write concise decoded notes into `memory/RESEARCH.md`. The purpose is to survive context compaction without needing to rediscover the same facts.
 
-### Phase 2: Rendering Foundation
+### Phase 2: Rendering Foundation (Baseline Implemented)
 
-Implement the smallest truthful graphics stack that can support later work:
+The current graphics stack includes:
 
 - CHR decode from the provided data dump into bitplanes
 - palette representation suitable for NES-style indexed rendering
 - background tile rendering at native 256x240, scaled to a 512x480 CSS display size with smoothing disabled
-- an internal representation for nametable state and VRAM-buffer-driven updates
-- sprite rendering from OAM-style data
+- an internal representation for nametable state and attribute bytes
+- sprite rendering from OAM-style data, including the standing-pose flip override
+- a fixed status-bar overlay and fine horizontal background-scroll support
+
+The remaining rendering-foundation work is the original VRAM-buffer-driven update pipeline and its left/right metatile rendering passes.
 
 Keep the renderer structured so later code can preserve the original concepts: nametables, attribute bytes, buffered VRAM writes, OAM bytes, scroll registers.
 
 Do not prematurely optimize. But do not bake in abstractions that make faithful scrolling or attribute updates impossible later.
 
-### Phase 3: Area Header, Pointer Resolution, and Column Rendering
+### Phase 3: Area Header, Pointer Resolution, and Column Rendering (In Progress)
 
-Implement:
+Already implemented:
 
-- area pointer lookup from world/area tables
-- area header decoding exactly enough to support initial areas
-- a first-pass faithful translation of `ProcessAreaData` / `DecodeAreaData` for the initial target area
-- renderer plumbing from `MetatileBuffer` and attribute buffers into the nametable model
+- area header decoding for the initial area
+- a first-pass translation of `ProcessAreaData` / `DecodeAreaData`
+- renderer plumbing from parsed metatile columns into the nametable model
+- static rendering of the first 16 World 1-1 metatile columns
+
+Next implementation targets:
+
+- area pointer lookup from world/area tables via `FindAreaPointer` / `GetAreaDataAddrs`
+- original `AreaParserTaskHandler` / `RenderAreaGraphics` VRAM-buffer updates and left/right tile-pair passes
+- parsing and streaming columns beyond the initial screen
 
 This is one of the highest-risk systems. When you learn something subtle about special rows, page control, object lengths, or loopback behavior, store it in `memory/RESEARCH.md` immediately.
 

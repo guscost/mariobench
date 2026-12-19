@@ -97,7 +97,7 @@ export function renderMarioSprite(
   drawTile(ctx, botRightTile, x + 8, y + 8, palette, flipH)
 }
 
-/** Convenience wrapper for the static standing pose (kept for compatibility with earlier callers). */
+/** Draws the standing pose with ChkForPlayerAttrib's fourth-row flip override. */
 export function renderMarioStanding(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -105,7 +105,13 @@ export function renderMarioStanding(
   palettes: SpritePalettes,
   paletteIndex = 0,
 ): void {
-  renderMarioSprite(ctx, x, y, palettes, MarioPoses.standing, false, paletteIndex)
+  const palette = palettes.sprite[paletteIndex]
+  const [tl, tr, bl, br] = MarioPoses.standing
+  drawTile(ctx, tl, x, y, palette, false)
+  drawTile(ctx, tr, x + 8, y, palette, false)
+  drawTile(ctx, bl, x, y + 8, palette, false)
+  // Standing reuses $4f for both feet; only the right copy is horizontally flipped.
+  drawTile(ctx, br, x + 8, y + 8, palette, true)
 }
 
 /** Draws a 16x16 enemy pose (e.g. `GoombaPose`) at (x, y). Same tile-composition as `renderMarioSprite`. */
